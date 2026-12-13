@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="tr" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Mağaza')}"></head><body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <section class="hero">
+        <div class="hero-copy"><span class="eyebrow light">OYUNDAN İŞE, TEKNOLOJİNİN MERKEZİ</span><h1>Performansa geç.<br><em>Sınırları aş.</em></h1><p>HP Victus, Monster, Lenovo, ASUS ve daha fazlası.<br>Oyun, okul ve iş için yeni bilgisayarını keşfet.</p><a href="#catalog" class="button button-lime">Laptop modellerini keşfet <span>↗</span></a></div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-card card-one"><img src="/images/laptops/laptop-01.svg" alt="" loading="eager"><small>OYUN / HP VICTUS</small></div><div class="hero-card card-two"><img src="/images/laptops/laptop-02.svg" alt="" loading="eager"><small>PERFORMANS / MONSTER</small></div><div class="hero-pill"><i></i> 12+ laptop seçeneği</div><div class="hero-spark">✦</div></div>
+    </section>
+    <div class="benefit-strip"><span><i>✓</i> Güncel stok bilgisi</span><span><i>◈</i> Kolay sipariş takibi</span><span><i>↗</i> Standart & ekspres teslimat</span></div>
+    <section id="catalog" class="section-space">
+        <div class="section-heading"><div><span class="eyebrow">VİTRİN KATALOĞU</span><h2>Dizüstü bilgisayarlar</h2></div><span class="muted" th:text="${#lists.size(products)} + ' ürün'">0 ürün</span></div>
+        <form method="get" th:action="@{/}" class="filter-panel" aria-label="Ürün filtreleri">
+            <label class="search-field"><span>Ürün adı</span><input type="search" name="query" placeholder="Marka veya model ara: Victus, Abra..." th:value="${query}" maxlength="100"></label>
+            <label><span>Kategori</span><select name="categoryId"><option value="">Tüm kategoriler</option><option th:each="category : ${categories}" th:value="${category.id()}" th:text="${category.name()}" th:selected="${categoryId != null and categoryId == category.id()}"></option></select></label>
+            <label><span>En az (TL)</span><input type="number" name="minPrice" min="0" step="0.01" placeholder="0" th:value="${minPrice}"></label>
+            <label><span>En çok (TL)</span><input type="number" name="maxPrice" min="0" step="0.01" placeholder="Sınırsız" th:value="${maxPrice}"></label>
+            <button class="button button-dark" type="submit">Filtrele</button><a th:href="@{/}" class="link-button">Sıfırla</a>
+        </form>
+        <div class="product-grid" th:if="${!#lists.isEmpty(products)}">
+            <article class="product-card" th:each="product : ${products}">
+                <a class="product-art" th:classappend="${product.hasImage()} ? 'has-photo' : ''" th:href="@{/products/{id}(id=${product.id()})}"><img th:if="${product.hasImage()}" class="product-photo" th:src="@{/product-images/{id}(id=${product.id()})}" th:alt="${product.name()}" loading="lazy"><img th:if="${!product.hasImage() and #strings.startsWith(product.icon(), 'laptop-')}" class="product-illustration" th:src="@{/images/laptops/{icon}.svg(icon=${product.icon()})}" alt="Temsili laptop görseli" loading="lazy"><span th:if="${!product.hasImage() and !#strings.startsWith(product.icon(), 'laptop-')}" class="product-emoji" th:text="${@view.icon(product.icon())}" aria-hidden="true">◈</span><span class="stock-tag" th:if="${product.stock() == 0}">Tükendi</span><span class="stock-tag stock-low" th:if="${product.stock() > 0 and product.stock() <= 5}" th:text="'Son ' + ${product.stock()} + ' ürün'"></span><span class="art-arrow">↗</span></a>
+                <div class="product-info"><span class="category-label" th:text="${product.categoryName()}">Kategori</span><h3><a th:href="@{/products/{id}(id=${product.id()})}" th:text="${product.name()}">Ürün adı</a></h3><p class="product-description" th:text="${product.description()}">Ürün açıklaması</p>
+                    <div class="product-bottom"><strong class="price" th:text="${@view.money(product.price())}">₺0,00</strong>
+                        <form th:if="${isCustomer}" method="post" th:action="@{/cart/add}"><input type="hidden" name="productId" th:value="${product.id()}"><input type="hidden" name="quantity" value="1"><button class="add-button" type="submit" th:disabled="${product.stock() == 0}" th:aria-label="${product.name()} + ' sepete ekle'">+</button></form>
+                        <a th:if="${currentUser == null}" class="add-button" th:href="@{/login}" aria-label="Sepete eklemek için giriş yap">+</a>
+                        <a th:if="${isAdmin}" class="text-link small" th:href="@{/admin/products/{id}/edit(id=${product.id()})}">Düzenle</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(products)}"><span class="empty-icon">⌕</span><h3>Aradığın laptop henüz listede yok.</h3><p>Arama kelimesini veya fiyat aralığını değiştirmeyi deneyebilirsin.</p><a th:href="@{/}" class="button button-dark">Tüm ürünleri göster</a></div>
+    </section>
+    <p class="demo-disclaimer">Eğitim amaçlı örnek mağazadır. Görseller temsilidir; ürün özellikleri, fiyatlar ve stoklar demo verisidir. Gerçek satış yapılmaz.</p>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

@@ -1,0 +1,39 @@
+@startuml
+title Vitrin — Use-Case Diagram / Yönetici erişimi
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam packageStyle rectangle
+skinparam usecase {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+ FontColor #183B32
+}
+actor "Yönetici" as Admin
+rectangle "Vitrin uygulaması — yönetim alanı" {
+ usecase "Giriş / çıkış yap" as Login
+ usecase "Ürün oluştur / listele /\ngüncelle / sil" as ProductCrud
+ usecase "Ürün fotoğrafı yükle /\ndeğiştir / kaldır" as Photo
+ usecase "Kategori oluştur / listele /\ngüncelle / sil" as CategoryCrud
+ usecase "Ürün ad / kategori\nfiltresini uygula" as ProductSearch
+ usecase "Stok ve ürün\naktifliğini güncelle" as Stock
+ usecase "Siparişleri müşteri / tarih /\nduruma göre filtrele" as AdminOrders
+ usecase "Sipariş durumunu\nyasal geçişle güncelle" as ChangeStatus
+ usecase "Sipariş detayını ve\ngeçmişini incele" as AdminDetail
+}
+Admin --> Login
+Admin --> ProductCrud
+Admin --> Photo
+Admin --> CategoryCrud
+Admin --> ProductSearch
+Admin --> Stock
+Admin --> AdminOrders
+Admin --> ChangeStatus
+Admin --> AdminDetail
+note bottom of Admin
+ Süper admin bu yönetici
+ işlemlerinin tamamını kullanır.
+end note
+@enduml

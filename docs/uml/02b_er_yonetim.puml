@@ -1,0 +1,86 @@
+@startuml
+title Vitrin — ER / Hesap, fotoğraf ve yönetim kaydı
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam class {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+ HeaderBackgroundColor #DCEFE7
+}
+hide circle
+entity "users" as users {
+ * id : BIGINT <<PK>>
+ --
+ * full_name : VARCHAR(120)
+ * email : VARCHAR(254) <<UNIQUE>>
+ * phone : VARCHAR(32)
+ * address : VARCHAR(1000)
+ * password_hash : VARCHAR(100)
+ * role : VARCHAR(20)
+ * active : BOOLEAN
+ * auth_version : BIGINT
+}
+entity "user_management_log" as logs {
+ * id : BIGINT <<PK>>
+ --
+ * actor_id : BIGINT <<FK>>
+ * target_id : BIGINT <<FK>>
+ * action : VARCHAR(50)
+ * details : VARCHAR(500)
+ * created_at : TIMESTAMP
+}
+entity "products" as products {
+ * id : BIGINT <<PK>>
+ --
+ * category_id : BIGINT <<FK>>
+ * name : VARCHAR(160)
+ * description : VARCHAR(3000)
+ * price : DECIMAL(14,2)
+ * stock : INTEGER
+ * active : BOOLEAN
+ * icon : VARCHAR(40)
+}
+entity "product_images" as images {
+ * product_id : BIGINT <<PK,FK>>
+ --
+ * content_type : VARCHAR(40)
+ * file_name : VARCHAR(200)
+ * image_data : BINARY LARGE OBJECT
+ * width : INTEGER
+ * height : INTEGER
+ * updated_at : TIMESTAMP
+}
+entity "app_schema_versions" as versions {
+ * version : INTEGER <<PK>>
+ --
+ * description : VARCHAR(200)
+ * applied_at : TIMESTAMP
+}
+entity "app_metadata" as metadata {
+ * meta_key : VARCHAR(100) <<PK>>
+ --
+ * meta_value : VARCHAR(500)
+}
+users ||--o{ logs : "actor_id"
+users ||--o{ logs : "target_id"
+products ||--o| images : "product_id"
+users -[hidden]right- products
+logs -[hidden]down- versions
+images -[hidden]down- metadata
+note bottom of images
+ Her üründe sıfır veya bir fotoğraf.
+ Ürün silinince fotoğraf da silinir:
+ ON DELETE CASCADE.
+end note
+legend bottom
+ *: NOT NULL. PK: birincil anahtar. FK: yabancı anahtar.
+ role: CUSTOMER / ADMIN / SUPER_ADMIN.
+ auth_version: eski oturumların geçersizleştirilmesi.
+ Teknik kurulum tablolarında kullanıcı FK'sı yoktur.
+ Diğer alışveriş tabloları 02_er görünümündedir.
+endlegend
+@enduml

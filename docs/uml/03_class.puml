@@ -1,0 +1,78 @@
+@startuml
+title Vitrin — Class Diagram / Ödeme
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam class {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+ HeaderBackgroundColor #DCEFE7
+}
+
+class OrderService {
+ + checkout(address, payment, shipping, simulateFailure, token) : long
+}
+class PaymentFactoryRegistry {
+ - factories : Map<PaymentMethod, PaymentFactory>
+ + forMethod(method) : PaymentFactory
+}
+abstract class PaymentFactory <<Factory Method>> {
+ + {abstract} method() : PaymentMethod
+ + process(request) : PaymentResult {final}
+ # {abstract} createProcessor() : PaymentProcessor
+}
+class CardPaymentFactory {
+ + method() : PaymentMethod
+ # createProcessor() : PaymentProcessor
+}
+class CashOnDeliveryPaymentFactory {
+ + method() : PaymentMethod
+ # createProcessor() : PaymentProcessor
+}
+abstract class PaymentProcessor <<Template Method>> {
+ + pay(request) : PaymentResult {final}
+ # {abstract} executePayment(request) : String
+}
+class SimulatedCardPayment {
+ # executePayment(request) : String
+}
+class CashOnDeliveryPayment {
+ # executePayment(request) : String
+}
+class PaymentRequest <<record>> {
+ + amount() : BigDecimal
+ + simulateFailure() : boolean
+}
+class PaymentResult <<record>> {
+ + status() : String
+ + reference() : String
+}
+
+OrderService --> PaymentFactoryRegistry : kullanır
+PaymentFactoryRegistry o-- "1..*" PaymentFactory : kayıtlı fabrikalar
+PaymentFactory <|-- CardPaymentFactory
+PaymentFactory <|-- CashOnDeliveryPaymentFactory
+PaymentFactory ..> PaymentProcessor : createProcessor / pay
+PaymentProcessor <|-- SimulatedCardPayment
+PaymentProcessor <|-- CashOnDeliveryPayment
+CardPaymentFactory ..> SimulatedCardPayment : oluşturur
+CashOnDeliveryPaymentFactory ..> CashOnDeliveryPayment : oluşturur
+PaymentFactory ..> PaymentRequest
+PaymentProcessor ..> PaymentResult
+
+note left of PaymentFactory
+  Ortak process() üretimi alt sınıfa bırakır.
+  İki somut fabrika gerçek nesne üretir.
+end note
+note right of PaymentProcessor
+  pay(): doğrula → executePayment → sonuç.
+  final metot algoritma sırasını korur.
+end note
+legend bottom
+  Bu diyagramda iki anlamlı abstract class ve alt sınıfları gösterilmiştir.
+  Üçüncü abstract class OrderState, 03b_class_state diyagramındadır.
+endlegend
+@enduml

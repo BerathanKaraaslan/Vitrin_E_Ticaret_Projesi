@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440" role="img" aria-label="Dizüstü bilgisayar temsili çizimi">
+    <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#eff3f9"/><stop offset="1" stop-color="#e5edf6"/></linearGradient>
+    <linearGradient id="s" x2="1" y2="1"><stop stop-color="#163c61"/><stop offset="1" stop-color="#00b8d4"/></linearGradient>
+    <linearGradient id="body" x2="0" y2="1"><stop stop-color="#9aa9b9"/><stop offset="1" stop-color="#546270"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="9"/></filter></defs>
+    <rect width="600" height="440" rx="32" fill="url(#bg)"/>
+    <circle cx="430" cy="130" r="125" fill="#00b8d4" opacity=".09"/><circle cx="120" cy="340" r="115" fill="#163c61" opacity=".06"/>
+    <ellipse cx="305" cy="361" rx="222" ry="22" fill="#354960" opacity=".23" filter="url(#shadow)"/>
+    <g transform="translate(0,1)">
+    <rect x="111" y="75" width="378" height="265" rx="16" fill="#202c39"/>
+    <rect x="124" y="88" width="352" height="239" rx="6" fill="url(#s)"/>
+    <path d="M124 300 L395 88 L476 88 L200 327 L124 327 Z" fill="#ffffff" opacity=".09"/>
+    <circle cx="300" cy="82" r="2" fill="#69809a"/>
+    <path d="M80 341 L520 341 L550 365 Q553 369 543 371 L58 371 Q48 369 51 365 Z" fill="url(#body)"/>
+    <path d="M81 341 L519 341 L532 354 L68 354 Z" fill="#bcc6cf"/>
+    <path d="M249 355 L351 355 L340 364 L260 364 Z" fill="#7d8b9a" opacity=".7"/>
+    </g>
+    <text x="34" y="46" font-family="DejaVu Sans, Arial" font-weight="700" font-size="13" letter-spacing="2" fill="#163c61">VİTRİN  /  LAPTOP</text>
+    <text x="558" y="412" font-family="DejaVu Sans, Arial" font-size="12" text-anchor="end" fill="#62788e">MODEL 01 · TEMSİLİ GÖRSEL</text>
+    </svg>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Yeni kullanıcı')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container page-main">
+    <a class="back-link" th:href="@{/superadmin/users}">← Kullanıcılara dön</a>
+    <div class="page-heading"><div><span class="eyebrow">SÜPER ADMİN</span><h1>Yeni kullanıcı</h1><p>Ekibine yönetici ekle veya bir müşteri hesabı oluştur.</p></div></div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="content-grid">
+        <section class="panel"><form class="form-stack" method="post" th:action="@{/superadmin/users/create}">
+            <label>Ad soyad<input name="fullName" th:value="${form['fullName']}" minlength="2" maxlength="120" required autocomplete="name"></label>
+            <label>E-posta<input name="email" type="email" th:value="${form['email']}" maxlength="254" required autocomplete="off"></label>
+            <div class="form-columns">
+                <label>İlk şifre<input name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password"><small>En az 8 karakter. Şifreyi kullanıcıyla paylaş.</small></label>
+                <label>Rol<select name="role" required><option th:each="role : ${roles}" th:value="${role}" th:text="${role.label}" th:selected="${form['role'] == role}"></option></select></label>
+            </div>
+            <label>Telefon <span class="muted">(isteğe bağlı)</span><input name="phone" type="tel" th:value="${form['phone']}" maxlength="32" autocomplete="tel"></label>
+            <label>Adres <span class="muted">(isteğe bağlı)</span><textarea name="address" rows="3" th:text="${form['address']}" maxlength="1000" autocomplete="street-address"></textarea></label>
+            <label class="checkbox-label"><input type="checkbox" name="active" value="true" th:checked="${form['active']}"> Hesap aktif olsun</label>
+            <div class="form-actions"><button type="submit" class="button button-dark">Kullanıcı oluştur</button><a class="button button-outline" th:href="@{/superadmin/users}">Vazgeç</a></div>
+        </form></section>
+        <aside class="panel subtle-panel"><span class="eyebrow">ÜÇ FARKLI YETKİ</span><h3>Doğru kişiye doğru erişim.</h3><p><strong>Müşteri</strong><br>Alışveriş yapar, kendi siparişlerini ve profilini yönetir.</p><p><strong>Yönetici</strong><br>Ürün, fotoğraf, kategori, stok ve siparişleri yönetir.</p><p><strong>Süper admin</strong><br>Yönetici işlemlerine ek olarak kullanıcı yetkilerini, hesap durumlarını ve veritabanı yedeklerini yönetir.</p></aside>
+    </div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

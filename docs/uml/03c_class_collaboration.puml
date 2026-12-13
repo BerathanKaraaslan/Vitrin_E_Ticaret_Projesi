@@ -1,0 +1,84 @@
+@startuml
+title Vitrin — Class Diagram / Observer, Strategy, Singleton
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam class {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+ HeaderBackgroundColor #DCEFE7
+}
+
+class OrderService
+package "pattern.observer" {
+ class OrderEventPublisher <<Observer publisher>> {
+  - observers : List<OrderObserver>
+  + subscribe(observer)
+  + unsubscribe(observer)
+  + publish(event)
+ }
+ interface OrderObserver {
+  + onOrderEvent(event)
+ }
+ class HistoryObserver {
+  + onOrderEvent(event)
+ }
+ class NotificationObserver {
+  + onOrderEvent(event)
+ }
+ class OrderEvent <<record>> {
+  + orderId() : long
+  + customerId() : long
+  + actorId() : long
+  + previousStatus() : OrderStatus
+  + newStatus() : OrderStatus
+ }
+}
+class OrderRepository {
+ + addHistory(orderId, previous, next, actorId)
+}
+class NotificationRepository {
+ + create(userId, orderId, message)
+}
+package "pattern.shipping" {
+ interface ShippingCostStrategy <<Strategy>> {
+  + method() : ShippingMethod
+  + calculate(subtotal) : BigDecimal
+ }
+ class StandardShippingStrategy {
+  + calculate(subtotal) : BigDecimal
+ }
+ class ExpressShippingStrategy {
+  + calculate(subtotal) : BigDecimal
+ }
+}
+class ShopSettings <<Singleton>> {
+ - ShopSettings()
+ + {static} getInstance() : ShopSettings
+ + standardShippingFee() : BigDecimal
+ + freeShippingThreshold() : BigDecimal
+ + expressShippingFee() : BigDecimal
+ + maxCartQuantity() : int
+}
+
+OrderService --> OrderEventPublisher : publish
+OrderService --> ShippingCostStrategy : calculate
+OrderEventPublisher o-- "0..*" OrderObserver
+OrderEventPublisher ..> OrderEvent
+OrderObserver <|.. HistoryObserver
+OrderObserver <|.. NotificationObserver
+HistoryObserver --> OrderRepository
+NotificationObserver --> NotificationRepository
+ShippingCostStrategy <|.. StandardShippingStrategy
+ShippingCostStrategy <|.. ExpressShippingStrategy
+StandardShippingStrategy --> ShopSettings : getInstance
+ExpressShippingStrategy --> ShopSettings : getInstance
+
+note bottom of OrderEventPublisher
+  Senkron yayın; aynı transaction.
+  Gözlemci hatası geri almayı tetikler.
+end note
+@enduml

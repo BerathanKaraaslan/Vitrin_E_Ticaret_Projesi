@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ürün bilgileri')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container page-main">
+    <a class="back-link" th:href="@{/admin/products}">← Ürünlere dön</a>
+    <div class="page-heading"><div><span class="eyebrow">VİTRİN YÖNETİM</span>
+        <h1 th:text="${form['id'] != null} ? 'Ürünü düzenle' : 'Yeni ürün ekle'">Ürün</h1>
+        <p>Ürünün fotoğrafını, mağazada görünecek bilgilerini ve stok miktarını belirle.</p>
+    </div></div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="content-grid">
+        <section class="panel">
+            <form method="post" enctype="multipart/form-data" th:action="@{/admin/products/save}" class="form-stack" data-photo-form>
+                <input type="hidden" name="id" th:value="${form['id']}">
+                <label>Ürün adı<input name="name" th:value="${form['name']}" maxlength="160" minlength="2" required></label>
+                <label>Açıklama<textarea name="description" th:text="${form['description']}" rows="4" maxlength="3000"></textarea></label>
+                <section class="photo-upload" aria-labelledby="photo-title">
+                    <div class="photo-upload-heading"><h2 id="photo-title">Ürün fotoğrafı</h2><span class="small muted">İsteğe bağlı</span></div>
+                    <div class="photo-upload-grid">
+                        <div class="photo-preview" data-photo-preview>
+                            <img data-photo-image th:src="${form['hasImage']} ? @{/product-images/{id}(id=${form['id']})} : null"
+                                 th:hidden="${!form['hasImage']}" alt="Ürün fotoğrafı önizlemesi">
+                            <span data-photo-placeholder th:hidden="${form['hasImage']}" th:text="${@view.icon(form['icon'])}" aria-hidden="true">📦</span>
+                        </div>
+                        <div class="photo-upload-controls">
+                            <label for="product-photo" class="form-label">Bilgisayarından fotoğraf seç</label>
+                            <input id="product-photo" type="file" name="photo" accept="image/jpeg,image/png,.jpg,.jpeg,.png" aria-describedby="photo-help photo-note" data-photo-input>
+                            <p id="photo-help" class="small muted">JPG veya PNG · En fazla 5 MB.<br>Her kenar en fazla 6000 piksel, toplam en fazla 16 megapiksel.</p>
+                            <p id="photo-note" class="small muted" data-photo-note aria-live="polite">Yeni dosya seçmezsen mevcut fotoğraf korunur.</p>
+                            <button type="button" class="link-button small" data-photo-clear hidden>Seçilen dosyadan vazgeç</button>
+                        </div>
+                    </div>
+                    <label th:if="${form['hasImage']}" class="checkbox-label photo-remove"><input type="checkbox" name="removePhoto" value="true" th:checked="${form['removePhoto']}" data-photo-remove> Mevcut fotoğrafı kaldır, ürün simgesini kullan</label>
+                </section>
+                <div class="form-columns">
+                    <label>Kategori<select name="categoryId" required><option value="">Kategori seç</option><option th:each="category : ${categories}" th:value="${category.id()}" th:text="${category.name()}" th:selected="${form['categoryId'] != null and form['categoryId'] == category.id()}"></option></select></label>
+                    <label>Fotoğraf yokken ürün simgesi<select name="icon"><option th:if="${form['icon'] != null and !#arrays.contains(icons, form['icon'])}" th:value="${form['icon']}" th:text="${@view.icon(form['icon'])} + ' · Mevcut simge'" selected></option><option th:each="icon : ${icons}" th:value="${icon}" th:text="${@view.icon(icon)} + ' · ' + ${icon}" th:selected="${form['icon'] == icon}"></option></select></label>
+                </div>
+                <div class="form-columns">
+                    <label>Fiyat (TL)<input type="number" name="price" min="0.01" max="1000000" step="0.01" th:value="${form['price']}" required></label>
+                    <label>Stok miktarı<input type="number" name="stock" min="0" max="1000000" step="1" th:value="${form['stock']}" required></label>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="active" value="true" th:checked="${form['active']}"> Ürün mağazada aktif olsun</label>
+                <div class="form-actions"><button type="submit" class="button button-dark" th:disabled="${#lists.isEmpty(categories)}">Ürünü kaydet</button><a th:href="@{/admin/products}" class="button button-outline">Vazgeç</a></div>
+                <p class="danger-text" th:if="${#lists.isEmpty(categories)}">Ürün ekleyebilmek için önce bir kategori oluştur.</p>
+            </form>
+        </section>
+        <aside class="panel subtle-panel"><span class="eyebrow">ÜRÜN YÖNETİMİ</span><h3>Kendi fotoğraflarınla.</h3>
+            <p>Seçtiğin fotoğrafı kaydetmeden önce solda görebilirsin. Kaydettikten sonra fotoğraf mağazada, ürün detayında ve sepette görünür.</p>
+            <hr><p>Fiyat ve stok değişiklikleri mağazada hemen görünür. Önceden oluşturulmuş siparişlerin fiyatları değişmez.</p>
+            <p>Pasif ürünler müşterilere gösterilmez ve yeni siparişlerde satın alınamaz.</p>
+            <a class="text-link" th:href="@{/admin/categories}">Kategorileri yönet →</a>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

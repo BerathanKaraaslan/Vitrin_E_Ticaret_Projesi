@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Veritabanı')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container page-main">
+    <div class="page-heading"><div><span class="eyebrow">SÜPER ADMİN</span><h1>Veritabanı</h1>
+        <p>Kayıtları incele, tabloları takip et ve fotoğraflar dahil tam yedek al.</p></div>
+        <form method="post" th:action="@{/superadmin/database/backup}"><button class="button button-dark" type="submit">Tam yedek indir ↓</button></form>
+    </div>
+    <nav th:replace="~{fragments/layout :: adminnav}"></nav>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="database-overview">
+        <section class="panel"><span class="eyebrow">VERİTABANI</span>
+            <h2><span th:text="${database.engine()}">H2</span> <small class="muted" th:text="${database.engineVersion()}"></small></h2>
+            <p class="small" th:text="${database.persistent()} ? 'Dosyada kalıcı saklama etkin. Uygulama kapanınca kayıtlar korunur.' : 'Test için bellek veritabanı kullanılıyor.'"></p>
+            <code class="db-path" th:text="${database.file()}"></code>
+        </section>
+        <section class="panel subtle-panel"><span class="eyebrow">TEK YEDEK, BÜTÜN KAYITLAR</span><h2>Fotoğraflar da dahil.</h2>
+            <p class="small">ZIP yedeği; kullanıcıları, ürünleri, fotoğrafları, siparişleri ve işlem geçmişlerini içerir. Geri yükleme adımları ZIP içindeki README dosyasındadır.</p>
+            <span class="status-badge">Veritabanı hazır</span>
+            <span class="muted small" th:text="${#lists.size(database.tables())} + ' tablo'"></span>
+        </section>
+    </div>
+    <section aria-label="Veritabanı tabloları" class="db-table-picker">
+        <a th:each="item : ${database.tables()}" th:href="@{/superadmin/database(table=${item.key()})}"
+           th:classappend="${preview.key() == item.key()} ? 'selected' : ''">
+            <span th:text="${item.label()}"></span><strong th:text="${item.count()}"></strong><code th:text="${item.key()}"></code>
+        </a>
+    </section>
+    <div class="section-heading compact"><div><span class="eyebrow" th:text="${preview.key()}"></span>
+        <h2 th:text="${preview.label()}"></h2><p class="muted small" th:text="${preview.description()}"></p></div>
+        <span class="muted small" th:text="${preview.total()} + ' kayıt'"></span>
+    </div>
+    <section class="panel table-panel">
+        <div class="table-wrap db-data-table" th:if="${!#lists.isEmpty(preview.rows())}">
+            <table><thead><tr><th th:each="column : ${preview.headers()}" th:text="${column}"></th></tr></thead>
+                <tbody><tr th:each="row : ${preview.rows()}"><td th:each="cell : ${row}" th:text="${cell}"></td></tr></tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(preview.rows())}"><h3>Henüz kayıt yok.</h3><p>İlgili işlemler yapıldığında kayıtlar burada görünür.</p></div>
+        <div class="db-pagination"><a class="button button-outline button-small" th:if="${preview.page() > 1}" th:href="@{/superadmin/database(table=${preview.key()},p=${preview.page()-1})}">← Önceki</a>
+            <span class="muted small" th:text="'Sayfa ' + ${preview.page()} + ' / ' + ${preview.pageCount()}"></span>
+            <a class="button button-outline button-small" th:if="${preview.page() < preview.pageCount()}" th:href="@{/superadmin/database(table=${preview.key()},p=${preview.page()+1})}">Sonraki →</a>
+        </div>
+    </section>
+    <details class="panel db-columns"><summary>Tablo alanlarını göster</summary>
+        <div class="table-wrap"><table><thead><tr><th>Alan</th><th>Veri türü</th><th>Boş bırakılabilir</th></tr></thead>
+            <tbody><tr th:each="column : ${columns}"><td><code th:text="${column.name()}"></code></td><td th:text="${column.type()}"></td><td th:text="${column.nullable()} ? 'Evet' : 'Hayır'"></td></tr></tbody>
+        </table></div>
+    </details>
+    <p class="table-note">Bu ekran kayıtları incelemek içindir. Ürün, kategori, sipariş ve kullanıcı değişikliklerini ilgili yönetim ekranlarından yapabilirsin. Uzun metinler önizlemede kısaltılır.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

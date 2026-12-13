@@ -1,0 +1,80 @@
+@startuml
+title Vitrin — Sequence Diagram / Checkout ana akışı
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam sequence {
+ ArrowColor #247A62
+ ParticipantBorderColor #247A62
+ ParticipantBackgroundColor #E5F2EC
+ LifeLineBorderColor #B0C6BE
+ GroupBorderColor #6E8C81
+}
+autonumber
+actor "Müşteri" as Customer
+participant CartController as Controller
+participant OrderService as Service
+participant CatalogRepository as Catalog
+participant OrderRepository as Orders
+
+Customer -> Controller : POST /checkout (adres, ödeme, kargo, token)
+note over Customer, Controller
+ Spring Security: oturum, rol ve CSRF kontrolü
+end note
+Controller -> Service : checkout(...)
+activate Service
+group @Transactional
+ note right of Service
+  Ön koşullar: UserService.requireCustomer();
+  UserRepository.lock(customerId).
+  Bu iki yardımcı lifeline okunabilirlik için gösterilmedi.
+ end note
+ Service -> Orders : findByCheckoutToken(customerId, token)
+ Orders --> Service : Optional<orderId>
+ alt Aynı token için sipariş var
+  note right of Service : Mevcut ID döner; tekrar stok düşmez.
+ else Yeni sipariş
+  note right of Service
+   Adres / ödeme / kargo doğrula.
+   CartRepository.items(customerId) ile sepeti al.
+  end note
+  loop Ürün ID sırasıyla
+   Service -> Catalog : lockProduct(productId)
+  end
+  note right of Service
+   CartRepository.items ile sepeti tekrar oku.
+  end note
+  loop Her sepet satırı
+   Service -> Catalog : decreaseStock(productId, quantity)
+   Catalog --> Service : etkilenen satır sayısı
+   note right of Service
+    Adet ve aktiflik doğrulanır.
+    Satır sayısı 1 değilse hata.
+    Birim fiyat x adet ara toplama eklenir.
+   end note
+  end
+  ref over Service
+   04b_sequence_payment: Strategy + Factory + Template Method
+   Kargo bedeli ve ödeme simülasyonu sonucu alınır.
+  end ref
+  Service -> Orders : create(customerId, address, tutarlar, ödeme, kargo, token)
+  Orders --> Service : orderId
+  loop Her sepet satırı
+   Service -> Orders : addItem(orderId, item)
+  end
+  note right of Service : CartRepository.clear(customerId) ile sepet temizlenir.
+  ref over Service
+   04c_sequence_observer: OrderEventPublisher.publish(CREATED olayı)
+   Geçmiş ve bildirim aynı transaction içinde yazılır.
+  end ref
+ end
+end
+note over Service, Orders
+ Başarı: COMMIT. Hata: bütün değişikliklere ROLLBACK.
+ Eksik yardımcı lifeline'lar notlarda gerçek adlarıyla belirtilmiştir.
+end note
+Service --> Controller : orderId (başarı)
+deactivate Service
+Controller --> Customer : /orders/{id} yönlendirmesi
+@enduml

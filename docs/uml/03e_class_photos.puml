@@ -1,0 +1,62 @@
+@startuml
+title Vitrin — Class / Ürün fotoğrafı akışı
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam class {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+ HeaderBackgroundColor #DCEFE7
+}
+class AdminController
+class CatalogService {
+ + saveProduct(..., photo, removePhoto) : long
+}
+class CatalogRepository {
+ + saveProduct(...) : long
+}
+class Product <<record>> {
+ + id() : long
+ + icon() : String
+ + hasImage() : boolean
+}
+class ProductImageService {
+ + prepare(file) : ProductImage
+ + visibleImage(productId) : Optional<ProductImage>
+ + save(productId, image)
+ + remove(productId)
+}
+class ProductImageRepository {
+ + find(productId) : Optional<ProductImage>
+ + save(productId, image)
+ + delete(productId)
+}
+class ProductImage <<record>> {
+ + contentType() : String
+ + fileName() : String
+ + data() : byte[]
+ + width() : int
+ + height() : int
+}
+class ProductImageController
+AdminController --> CatalogService
+CatalogService --> CatalogRepository : ürün kaydı
+CatalogService --> ProductImageService : doğrula / sakla / kaldır
+CatalogRepository ..> Product
+ProductImageService --> ProductImageRepository
+ProductImageRepository ..> ProductImage
+ProductImageService ..> ProductImage : doğrulanmış görüntü
+ProductImageController --> ProductImageService : visibleImage
+note bottom of CatalogService
+ Ürün ve fotoğraf aynı transaction.
+ Yeni fotoğraf yoksa mevcut fotoğraf korunur.
+end note
+note bottom of ProductImageService
+ Gerçek JPEG/PNG, en fazla 5 MiB.
+ Kenarlar en fazla 6000 px; toplam 16 milyon px.
+ Yeniden kodlama sonrası BLOB olarak saklanır.
+end note
+@enduml

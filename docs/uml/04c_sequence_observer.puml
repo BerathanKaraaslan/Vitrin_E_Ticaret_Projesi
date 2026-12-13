@@ -1,0 +1,41 @@
+@startuml
+title Vitrin — Sequence Diagram / Observer ayrıntısı
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam sequence {
+ ArrowColor #247A62
+ ParticipantBorderColor #247A62
+ ParticipantBackgroundColor #E5F2EC
+ LifeLineBorderColor #B0C6BE
+}
+autonumber
+participant OrderEventPublisher as Publisher
+participant HistoryObserver as History
+participant OrderRepository as Orders
+participant NotificationObserver as Notification
+participant NotificationRepository as Notifications
+
+[-> Publisher : OrderService -> publish(event)
+activate Publisher
+group Mevcut transaction'a katıl: Propagation.MANDATORY
+ Publisher -> History : onOrderEvent(event)
+ activate History
+ History -> Orders : addHistory(orderId, previous, next, actorId)
+ Orders --> History : kayıt yazıldı
+ deactivate History
+ Publisher -> Notification : onOrderEvent(event)
+ activate Notification
+ Notification -> Notifications : create(customerId, orderId, message)
+ Notifications --> Notification : kayıt yazıldı
+ deactivate Notification
+end
+Publisher -->[ : OrderService'e dönüş
+deactivate Publisher
+note over Publisher, Notifications
+ Gözlemcilerin sırası iş kuralının parçası değildir.
+ Her gözlemci senkron çağrılır. Exception gizlenmez;
+ hata bütün checkout/durum değiştirme transaction'ını geri alır.
+end note
+@enduml

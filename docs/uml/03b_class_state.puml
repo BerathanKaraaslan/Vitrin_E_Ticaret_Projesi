@@ -1,0 +1,75 @@
+@startuml
+title Vitrin — Class Diagram / State
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam class {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+ HeaderBackgroundColor #DCEFE7
+}
+
+class OrderService {
+ + changeStatus(id, target)
+ + cancel(id)
+ - applyTransition(order, target, actor)
+}
+class OrderStateRegistry {
+ - states : Map<OrderStatus, OrderState>
+ + forStatus(status) : OrderState
+}
+abstract class OrderState <<State>> {
+ + {abstract} status() : OrderStatus
+ + {abstract} allowedTransitions() : List<OrderStatus>
+ + transitionTo(target) : OrderStatus {final}
+ # approve() : OrderStatus
+ # prepare() : OrderStatus
+ # ship() : OrderStatus
+ # deliver() : OrderStatus
+ # cancel() : OrderStatus
+}
+class CreatedState {
+ # approve()
+ # cancel()
+}
+class ApprovedState {
+ # prepare()
+ # cancel()
+}
+class PreparingState {
+ # ship()
+}
+class ShippedState {
+ # deliver()
+}
+class DeliveredState
+class CancelledState
+
+OrderService --> OrderStateRegistry
+OrderStateRegistry o-- "6" OrderState
+OrderService ..> OrderState : transitionTo(target)
+OrderState <|-- CreatedState
+OrderState <|-- ApprovedState
+OrderState <|-- PreparingState
+OrderState <|-- ShippedState
+OrderState <|-- DeliveredState
+OrderState <|-- CancelledState
+CreatedState -[hidden]right-> ApprovedState
+ApprovedState -[hidden]right-> PreparingState
+PreparingState -[hidden]down-> ShippedState
+ShippedState -[hidden]left-> DeliveredState
+DeliveredState -[hidden]left-> CancelledState
+
+note left of OrderState
+  Varsayılan eylem geçişi reddeder.
+  Somut sınıf yalnız yasal eylemi override eder.
+  status() ve allowedTransitions() tüm alt sınıflarda uygulanır.
+end note
+note bottom of CancelledState
+  DeliveredState ve CancelledState terminaldir.
+  allowedTransitions() boş liste döndürür.
+end note
+@enduml

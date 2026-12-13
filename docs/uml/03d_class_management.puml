@@ -1,0 +1,71 @@
+@startuml
+title Vitrin — Class / Hesap yetkisi ve oturum doğrulama
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam class {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+ HeaderBackgroundColor #DCEFE7
+}
+enum Role {
+ CUSTOMER
+ ADMIN
+ SUPER_ADMIN
+ + isManagement() : boolean
+}
+class UserAccount <<record>> {
+ + id() : long
+ + email() : String
+ + role() : Role
+ + active() : boolean
+ + authVersion() : long
+}
+class UserService {
+ + current() : UserAccount
+ + requireAdmin() : UserAccount
+ + requireSuperAdmin() : UserAccount
+ + requireCustomer() : UserAccount
+}
+class SuperAdminService {
+ + list(query, role, active)
+ + create(name, email, phone, address, password, role, active)
+ + changeRole(id, role)
+ + changeActive(id, active)
+ + resetPassword(id, password)
+}
+class UserRepository {
+ + findByEmail(email)
+}
+class AccountPrincipal {
+}
+class AccountAccessFilter {
+}
+class DatabaseService {
+ + info() : DatabaseInfo
+ + preview(key, page) : TablePreview
+ + columns(key) : List<ColumnInfo>
+ + writeBackup(output)
+}
+SuperAdminService --> UserService : requireSuperAdmin
+SuperAdminService --> UserRepository : kilitle / güncelle / kayıt
+DatabaseService --> UserService : requireSuperAdmin
+UserService --> UserRepository
+UserRepository ..> UserAccount : eşler
+UserAccount --> Role
+AccountAccessFilter --> UserRepository : güncel hesap
+AccountAccessFilter ..> AccountPrincipal : oturum sürümü
+AccountPrincipal ..> UserAccount : girişte alınan bilgiler
+note bottom of SuperAdminService
+ Rol/aktiflik/şifre değişimi transaction içinde.
+ Kendi rol/aktifliği değiştirilemez.
+ Son aktif süper admin korunur.
+end note
+note right of AccountAccessFilter
+ Hesap pasifse veya auth_version değişmişse
+ önceki oturum geçersizleştirilir.
+end note
+@enduml

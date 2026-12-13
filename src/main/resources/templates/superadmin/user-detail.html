@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kullanıcı hesabı')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container page-main">
+    <a class="back-link" th:href="@{/superadmin/users}">← Kullanıcılara dön</a>
+    <div class="page-heading"><div><span class="eyebrow">SÜPER ADMİN</span><h1 th:text="${account.fullName()}">Kullanıcı</h1><p th:text="${account.email()}"></p></div>
+        <span class="status-badge large" th:text="${account.active()} ? 'Aktif hesap' : 'Devre dışı hesap'" th:classappend="${account.active()} ? 'approved' : 'cancelled'"></span></div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="content-grid">
+        <div class="form-sections">
+            <section class="panel"><h2>Rol ve yetkiler</h2><p class="muted" th:if="${ownAccount}">Kendi süper admin rolün korunur; bu alandan değiştirilemez.</p>
+                <form method="post" th:action="@{/superadmin/users/{id}/role(id=${account.id()})}" class="form-stack" data-confirm="Kullanıcının rolü değişecek ve önceki oturumları kapatılacak. Devam edilsin mi?">
+                    <label>Kullanıcı rolü<select name="role" th:disabled="${ownAccount}" required><option th:each="role : ${roles}" th:value="${role}" th:text="${role.label}" th:selected="${account.role() == role}"></option></select></label>
+                    <div><button class="button button-dark" type="submit" th:disabled="${ownAccount}">Rolü güncelle</button></div>
+                </form>
+            </section>
+            <section class="panel"><h2>Hesap durumu</h2><p class="muted" th:if="${ownAccount}">Kendi hesabını devre dışı bırakamazsın.</p><p th:unless="${ownAccount}" class="muted">Devre dışı hesap giriş yapamaz. Mevcut siparişler ve kullanıcı bilgileri korunur.</p>
+                <form method="post" th:action="@{/superadmin/users/{id}/status(id=${account.id()})}" data-confirm="Kullanıcının hesap durumu değiştirilecek. Devam edilsin mi?">
+                    <input type="hidden" name="active" th:value="${!account.active()}">
+                    <button type="submit" class="button button-outline" th:disabled="${ownAccount}" th:text="${account.active()} ? 'Hesabı devre dışı bırak' : 'Hesabı etkinleştir'"></button>
+                </form>
+            </section>
+            <section class="panel"><h2 th:text="${ownAccount} ? 'Şifreni değiştir' : 'Şifreyi yenile'">Şifre</h2>
+                <p class="muted" th:text="${ownAccount} ? 'Yeni şifreni kaydedince tekrar giriş yapacaksın.' : 'Yeni şifreyi kullanıcıya ilet. Eski şifre ve önceki oturumları geçersiz olur.'"></p>
+                <form class="form-stack" method="post" th:action="@{/superadmin/users/{id}/password(id=${account.id()})}">
+                    <label>Yeni şifre<input type="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password"><small>En az 8 karakter.</small></label>
+                    <div><button type="submit" class="button button-dark">Şifreyi kaydet</button></div>
+                </form>
+            </section>
+        </div>
+        <aside class="panel subtle-panel"><span class="eyebrow">HESAP BİLGİLERİ</span><h3 th:text="${account.role().label}"></h3><p><strong>Ad soyad</strong><br><span th:text="${account.fullName()}"></span></p><p><strong>E-posta</strong><br><span th:text="${account.email()}" style="overflow-wrap:anywhere"></span></p><p><strong>Telefon</strong><br><span th:text="${#strings.isEmpty(account.phone())} ? 'Eklenmemiş' : ${account.phone()}"></span></p><p><strong>Adres</strong><br><span th:text="${#strings.isEmpty(account.address())} ? 'Eklenmemiş' : ${account.address()}" style="overflow-wrap:anywhere"></span></p><hr><p>Rol, hesap durumu ve şifre işlemleri yönetim geçmişine kaydedilir.</p></aside>
+    </div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

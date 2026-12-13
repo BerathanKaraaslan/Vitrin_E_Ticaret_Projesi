@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kullanıcılar ve yetkiler')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container page-main">
+    <div class="page-heading">
+        <div><span class="eyebrow">SÜPER ADMİN</span><h1>Kullanıcılar &amp; yetkiler</h1><p>Mağaza ekibini ve müşteri hesaplarını tek yerden yönet.</p></div>
+        <a class="button button-dark" th:href="@{/superadmin/users/new}">Yeni kullanıcı <span>＋</span></a>
+    </div>
+    <nav th:replace="~{fragments/layout :: adminnav}"></nav>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <form class="filter-panel" method="get" th:action="@{/superadmin/users}">
+        <label class="search-field"><span>Ad veya e-posta</span><input name="query" th:value="${query}" maxlength="150" placeholder="Kullanıcı ara…"></label>
+        <label><span>Rol</span><select name="role"><option value="">Tüm roller</option><option th:each="role : ${roles}" th:value="${role}" th:text="${role.label}" th:selected="${role == selectedRole}"></option></select></label>
+        <label><span>Hesap durumu</span><select name="active"><option value="">Tüm hesaplar</option><option value="true" th:selected="${selectedActive != null and selectedActive}">Aktif</option><option value="false" th:selected="${selectedActive != null and !selectedActive}">Devre dışı</option></select></label>
+        <button type="submit" class="button button-dark">Filtrele</button><a class="link-button" th:href="@{/superadmin/users}">Temizle</a>
+    </form>
+    <section class="panel table-panel">
+        <div class="table-wrap"><table>
+            <thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Durum</th><th class="align-right">İşlem</th></tr></thead>
+            <tbody>
+            <tr th:each="account : ${accounts}">
+                <td><strong th:text="${account.fullName()}"></strong><small th:if="${account.id() == currentUser.id()}" class="muted"> · Sen</small></td>
+                <td th:text="${account.email()}"></td>
+                <td th:text="${account.role().label}"></td>
+                <td><span class="status-badge" th:text="${account.active()} ? 'Aktif' : 'Devre dışı'"
+                          th:classappend="${account.active()} ? 'approved' : 'cancelled'"></span></td>
+                <td><div class="table-actions"><a class="button button-outline button-small" th:href="@{/superadmin/users/{id}(id=${account.id()})}">Hesabı yönet →</a></div></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(accounts)}"><td colspan="5" class="empty-cell">Bu filtrelere uygun kullanıcı bulunamadı.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="table-note"><strong th:text="${#lists.size(accounts)}"></strong> hesap listeleniyor. Devre dışı bırakılan hesapların kayıtları ve siparişleri korunur.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

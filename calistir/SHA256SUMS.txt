@@ -1,0 +1,1 @@
+c7e0bc0877fccb47d8a9354ce900d747e5a22d5df818665342c78abbf2d30544  calistir/vitrin.jar

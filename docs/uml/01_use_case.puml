@@ -1,0 +1,47 @@
+@startuml
+title Vitrin — Use-Case Diagram / Müşteri erişimi
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F1F7F5
+  BorderColor #247A62
+  FontColor #183B32
+}
+skinparam actorBorderColor #183B32
+
+actor "Ziyaretçi" as Visitor
+actor "Müşteri" as Customer
+
+rectangle "Vitrin uygulaması" {
+  package "Ortak erişim" {
+    usecase "Ürün ara ve\ndetay görüntüle" as Browse
+    usecase "Kayıt ol" as Register
+    usecase "Giriş / çıkış yap" as Login
+  }
+  package "Müşteri işlemleri" {
+    usecase "Kendi profilini\ngörüntüle / güncelle" as Profile
+    usecase "Sepete ekle, çıkar\nve adet değiştir" as Cart
+    usecase "Adres, ödeme ve kargo\nseçerek sipariş oluştur" as Checkout
+    usecase "Kendi siparişlerini\nlistele / detayını aç" as Orders
+    usecase "Uygun kendi\nsiparişini iptal et" as Cancel
+    usecase "Durum geçmişini ve\nbildirimleri incele" as Notify
+  }
+
+}
+
+Visitor --> Browse
+Visitor --> Register
+Visitor --> Login
+Customer --> Login
+Customer --> Browse
+Customer --> Profile
+Customer --> Cart
+Customer --> Checkout
+Customer --> Orders
+Customer --> Cancel
+Customer --> Notify
+@enduml

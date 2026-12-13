@@ -1,0 +1,50 @@
+@startuml
+title Vitrin — Sequence Diagram / Kargo ve ödeme ayrıntısı
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam sequence {
+ ArrowColor #247A62
+ ParticipantBorderColor #247A62
+ ParticipantBackgroundColor #E5F2EC
+ LifeLineBorderColor #B0C6BE
+}
+autonumber
+participant OrderService as Service
+participant "shippingStrategy:\nShippingCostStrategy" as Shipping
+participant PaymentFactoryRegistry as Registry
+participant "paymentFactory:\nPaymentFactory" as Factory
+participant "processor:\nPaymentProcessor" as Processor
+
+Service -> Shipping : calculate(subtotal)
+note right of Shipping
+ StandardShippingStrategy veya ExpressShippingStrategy.
+ Ücretler ShopSettings.getInstance() üzerinden okunur.
+end note
+Shipping --> Service : shippingFee
+Service -> Registry : forMethod(paymentMethod)
+Registry --> Service : PaymentFactory
+Service -> Factory : process(PaymentRequest)
+activate Factory
+Factory -> Factory : createProcessor()
+note right of Factory
+ CardPaymentFactory -> SimulatedCardPayment
+ CashOnDeliveryPaymentFactory -> CashOnDeliveryPayment
+ Somut nesne üretimini alt fabrika yapar.
+end note
+Factory -> Processor : pay(request)
+activate Processor
+Processor -> Processor : tutarı doğrula
+Processor -> Processor : executePayment(request)
+alt Kart simülasyonu reddedildi
+ Processor --> Factory : BusinessException
+ Factory --> Service : BusinessException -> transaction rollback
+else Başarı veya kapıda ödeme
+ Processor -> Processor : DEMO referansı ve PaymentResult oluştur
+ Processor --> Factory : PaymentResult
+ Factory --> Service : PaymentResult
+end
+deactivate Processor
+deactivate Factory
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+title Vitrin — Use-Case / Süper admin
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam class {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+ HeaderBackgroundColor #DCEFE7
+}
+skinparam usecase {
+ BackgroundColor #F1F7F5
+ BorderColor #247A62
+}
+actor "Süper admin" as SuperAdmin
+rectangle "Vitrin — hesap ve veritabanı yönetimi" {
+ usecase "Bütün yönetici\nişlemlerini kullan" as Management
+ usecase "Kullanıcıları listele\nve filtrele" as ListUsers
+ usecase "Yeni kullanıcı\nhesabı oluştur" as CreateUser
+ usecase "Hesap rolünü veya\naktifliğini değiştir" as RoleStatus
+ usecase "Yeni şifre belirle" as Password
+ usecase "Kullanıcı yönetim\ngeçmişini incele" as History
+ usecase "Veritabanı tablolarını\nve sayfalarını incele" as Database
+ usecase "Fotoğraflar dahil\nSQL yedeği indir" as Backup
+}
+SuperAdmin --> Management
+SuperAdmin --> ListUsers
+SuperAdmin --> CreateUser
+SuperAdmin --> RoleStatus
+SuperAdmin --> Password
+SuperAdmin --> History
+SuperAdmin --> Database
+SuperAdmin --> Backup
+note bottom of SuperAdmin
+ Kendi rol/aktifliği değiştirilemez.
+ Son aktif süper admin korunur.
+ Önceki oturumlar güncel yetkiyle denetlenir.
+end note
+@enduml

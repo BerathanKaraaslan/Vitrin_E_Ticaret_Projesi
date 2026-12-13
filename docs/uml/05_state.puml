@@ -1,0 +1,37 @@
+@startuml
+title Vitrin — Sipariş durum geçişleri
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam state {
+ BackgroundColor #E5F2EC
+ BorderColor #247A62
+ FontColor #183B32
+}
+state "Oluşturuldu\nCREATED / CreatedState" as Created
+state "Onaylandı\nAPPROVED / ApprovedState" as Approved
+state "Hazırlanıyor\nPREPARING / PreparingState" as Preparing
+state "Kargoya Verildi\nSHIPPED / ShippedState" as Shipped
+state "Teslim Edildi\nDELIVERED / DeliveredState" as Delivered
+state "İptal Edildi\nCANCELLED / CancelledState" as Cancelled
+[*] --> Created : başarılı checkout
+Created --> Approved : yönetici onaylar
+Approved --> Preparing : yönetici hazırlar
+Preparing --> Shipped : yönetici kargolar
+Shipped --> Delivered : yönetici teslim kaydeder
+Created --> Cancelled : sahibi veya yönetici iptal eder
+Approved --> Cancelled : sahibi veya yönetici iptal eder
+Delivered --> [*]
+Cancelled --> [*]
+note right of Cancelled
+ Stok bir kez geri yüklenir.
+ Ödeme açıklaması güncellenir.
+ Geçmiş + bildirim oluşur.
+end note
+note bottom of Delivered
+ Terminal durumlar eski duruma dönemez.
+ Hazırlanıyor ve sonrasında iptal yoktur.
+end note
+@enduml
