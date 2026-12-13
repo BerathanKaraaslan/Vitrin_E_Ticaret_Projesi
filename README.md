@@ -10,11 +10,11 @@ Müşteri ürün arar, sepetini düzenler ve sipariş oluşturur. Yönetici ür�
 
 ## 1. Ekip
 
-| Ad soyad | Öğrenci numarası | GitHub profili |
+| Ad soyad | Öğrenci numarası |
 |---|---|---|
-| Berathan Karaaslan | Ekip tarafından doldurulacak | Gerçek profil bağlantısı eklenecek |
-| Eyüp Nergizka | Ekip tarafından doldurulacak | Gerçek profil bağlantısı eklenecek |
-| Alperen Çoban | Ekip tarafından doldurulacak | Gerçek profil bağlantısı eklenecek |
+| Berathan Karaaslan | 1240505076 |
+| Eyüp Nergizka | 1240505025 | 
+| Alperen Çoban | 1240505058 |
 
 **Teslimden önce bu alanları tamamlayın.** Yönerge, her öğrencinin GitHub hesabını ve izlenebilir katkısını istiyor. Önerilen iş bölümü gerçek katkı kaydı değildir; ekip çalışma ve GitHub adımları [ekip planında](docs/05_EKIP_GITHUB_PLANI.md) açıklanmıştır.
 
