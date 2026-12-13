@@ -12,13 +12,13 @@ Vitrin, dizüstü bilgisayar satışına odaklanan, **Java ve Spring Boot** ile 
 
 ## Ekip
 
-| Ad soyad | Öğrenci numarası | GitHub |
-| :--- | :---: | :--- |
-| **Berathan Karaaslan** | 1240505076 | [@BerathanKaraaslan](https://github.com/BerathanKaraaslan) |
-| **Eyüp Nergizka** | 1240505025 | Profil bağlantısı eklenecek |
-| **Alperen Çoban** | 1240505058 | Profil bağlantısı eklenecek |
+| Ad soyad | Öğrenci numarası |
+| :--- | :---: |
+| **Berathan Karaaslan** | 1240505076 |
+| **Eyüp Nergizka** | 1240505025 |
+| **Alperen Çoban** | 1240505058 |
 
-> Ekip arkadaşlarının GitHub kullanıcı adları belirlendiğinde bu tablodaki bağlantılar tamamlanacaktır. Gerçek katkılar GitHub commit geçmişinden takip edilebilir.
+Ekip katkıları GitHub commit geçmişinden takip edilebilir.
 
 ## Proje özellikleri
 
