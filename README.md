@@ -11,7 +11,6 @@ Müşteri ürün arar, sepetini düzenler ve sipariş oluşturur. Yönetici ür�
 ## 1. Ekip
 
 | Ad soyad | Öğrenci numarası |
-|---|---|---|
 | Berathan Karaaslan | 1240505076 |
 | Eyüp Nergizka | 1240505025 | 
 | Alperen Çoban | 1240505058 |
