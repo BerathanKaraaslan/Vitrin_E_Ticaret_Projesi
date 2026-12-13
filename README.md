@@ -18,6 +18,8 @@ Vitrin, dizüstü bilgisayar satışına odaklanan, **Java ve Spring Boot** ile 
 | **Eyüp Nergizka** | 1240505025 |
 | **Alperen Çoban** | 1240505058 |
 
+* github profil bağlantıları eklenecek
+
 Ekip katkıları GitHub commit geçmişinden takip edilebilir.
 
 ## Proje özellikleri
