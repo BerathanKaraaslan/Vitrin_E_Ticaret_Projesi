@@ -12,13 +12,12 @@ Vitrin, dizüstü bilgisayar satışına odaklanan, **Java ve Spring Boot** ile 
 
 ## Ekip
 
-| Ad soyad | Öğrenci numarası |
-| :--- | :---: |
-| **Berathan Karaaslan** | 1240505076 |
-| **Eyüp Nergizka** | 1240505025 |
-| **Alperen Çoban** | 1240505058 |
+| Ad soyad | Öğrenci numarası | GitHub |
+| :--- | :---: | :--- |
+| **Berathan Karaaslan** | 1240505076 | [@BerathanKaraaslan](https://github.com/BerathanKaraaslan) |
+| **Eyüp Nergizka** | 1240505025 | [@EyupNergizka](https://github.com/EyupNergizka) |
+| **Alperen Çoban** | 1240505058 | [@alperencbn05](https://github.com/alperencbn05) |
 
-* github profil bağlantıları eklenecek
 
 ### Ekip içi sorumluluk dağılımı
 
