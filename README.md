@@ -20,7 +20,17 @@ Vitrin, dizüstü bilgisayar satışına odaklanan, **Java ve Spring Boot** ile 
 
 * github profil bağlantıları eklenecek
 
-Ekip katkıları GitHub commit geçmişinden takip edilebilir.
+### Ekip içi sorumluluk dağılımı
+
+| Ekip üyesi | Ana çalışma alanı | Sorumluluklar |
+| :--- | :--- | :--- |
+| **Berathan Karaaslan** | Müşteri işlemleri ve web arayüzü | Giriş/profil, ürün listeleme ve filtreleme, sepet ve müşteri ekranları; responsive tasarım ve kullanıcı akışı kontrolleri |
+| **Eyüp Nergizka** | Ürün yönetimi ve veritabanı | Ürün/kategori CRUD, stok ve ürün fotoğrafları; H2 tabloları, JDBC sorguları, veritabanı ilişkileri ve ER diyagramı |
+| **Alperen Çoban** | Sipariş ve yazılım tasarımı | Sipariş/ödeme/kargo akışları, durum geçişleri, tasarım desenlerinin iş kurallarına entegrasyonu, test senaryoları ve Sequence diyagramı |
+
+**Ortak çalışmalar:** Gereksinim analizi, yazılım mimarisinin gözden geçirilmesi, UML diyagramları, altı tasarım deseninin açıklanması, hata testleri, rapor ve sunum hazırlığı.
+
+> Bu tablo **ekip içi görev paylaşımını** gösterir; tamamlanmış bireysel çalışmaları tek başına kanıtlamaz. Her üyenin gerçekten yaptığı değişiklikler kendi GitHub hesabıyla commit edilmelidir.
 
 ## Proje özellikleri
 
